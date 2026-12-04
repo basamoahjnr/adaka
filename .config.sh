@@ -10,7 +10,8 @@ ARCANE_IMAGE="ghcr.io/getarcaneapp/manager:v2.17.1"
 ADGUARD_IMAGE="adguard/adguardhome:latest"
 FAIL2BAN_IMAGE="lscr.io/linuxserver/fail2ban:latest"
 CADDY_IMAGE="caddy:2.11.7-alpine"
-SEARXNG_IMAGE="searxng/searxng:2026.10.27-cb74e7f81"
+# 4get is pinned by digest as well as tag: it publishes no signed releases
+FOURGET_IMAGE="luuul/4get:1.0.68@sha256:b3bfcddd2a067ec72da27ae3aaeee46a3f8572a052aac78fabf8ac8c1f982e6b"
 
 # Directory paths
 ADAKA_DIR="$HOME/.adaka"
@@ -21,7 +22,6 @@ UNBOUND_DIR="$ADAKA_DIR/unbound"
 ARCANE_DIR="$ADAKA_DIR/arcane"
 FAIL2BAN_DIR="$ADAKA_DIR/fail2ban"
 CADDY_DIR="$ADAKA_DIR/caddy"
-SEARXNG_DIR="$ADAKA_DIR/searxng"
 
 # Network configuration
 # Note: Ensure these don't conflict with your local network
@@ -54,7 +54,7 @@ ADGUARD_IPV4_ADDRESS="10.8.1.4"
 UNBOUND_IPV4_ADDRESS="10.8.1.5"
 ARCANE_IPV4_ADDRESS="10.8.1.6"
 CADDY_IPV4_ADDRESS="10.8.1.7"
-SEARXNG_IPV4_ADDRESS="10.8.1.8"
+FOURGET_IPV4_ADDRESS="10.8.1.8"
 
 # =============================================================================
 # Note: The following are set via CLI arguments and cannot be configured here:

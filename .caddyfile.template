@@ -16,7 +16,7 @@
 # resolves *.{{ADAKA_LOCAL_DOMAIN}} to Caddy. Plain HTTP is fine here because
 # WireGuard already encrypts the traffic between the device and the server.
 http://search.{{ADAKA_LOCAL_DOMAIN}} {
-	reverse_proxy searxng:8080
+	reverse_proxy fourget:80
 }
 
 http://dns.{{ADAKA_LOCAL_DOMAIN}} {

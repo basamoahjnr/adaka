@@ -149,7 +149,7 @@ print_success() {
     echo -e "${BOLD}VPN-only Services:${RESET} ${DIM}(connect to the VPN first)${RESET}"
     echo -e "${DIM}$(printf '─%.0s' {1..40})${RESET}"
     echo -e "  ${CYAN}${dns_choice^} DNS${RESET}     http://${GREEN}dns.$ADAKA_LOCAL_DOMAIN/admin${RESET}"
-    echo -e "  ${CYAN}SearXNG${RESET}          http://${GREEN}search.$ADAKA_LOCAL_DOMAIN${RESET}"
+    echo -e "  ${CYAN}4get search${RESET}      http://${GREEN}search.$ADAKA_LOCAL_DOMAIN${RESET}"
     echo -e "  ${CYAN}Arcane${RESET}           http://${GREEN}arcane.$ADAKA_LOCAL_DOMAIN${RESET}"
     echo -e "  ${CYAN}WireGuard VPN${RESET}    http://${GREEN}wg.$ADAKA_LOCAL_DOMAIN${RESET}"
     echo ""
@@ -377,8 +377,6 @@ setup_directories() {
         "$FAIL2BAN_DIR/fail2ban/jail.d"
         "$CADDY_DIR/config"
         "$CADDY_DIR/data"
-        "$SEARXNG_DIR/config"
-        "$SEARXNG_DIR/data"
     )
     
     local created=0
@@ -414,18 +412,6 @@ load_or_create_secret() {
     [[ "$value" =~ ^[A-Za-z0-9]{32}$ ]] \
         || error_exit "Invalid secret in $key_file" "Delete it to generate a new one"
     printf -v "$var_name" '%s' "$value"
-}
-
-# Install SearXNG's settings.yml from the template on every run, so the repo
-# stays the source of truth. Per-browser preferences live in cookies, not here.
-configure_searxng() {
-    local searxng_template="$SCRIPT_DIR/.searxng-settings.yml.template"
-    [[ -f "$searxng_template" ]] || error_exit "SearXNG settings template missing" "Ensure $searxng_template exists"
-
-    info "Configuring SearXNG"
-    cp "$searxng_template" "$SEARXNG_DIR/config/settings.yml" \
-        || error_exit "SearXNG configuration failed" "Check permissions on $SEARXNG_DIR"
-    success "SearXNG configured"
 }
 
 # Escape a value for safe embedding in a double-quoted YAML env string,
@@ -564,10 +550,8 @@ generate_compose_config() {
         -e "s|{{CADDY_IMAGE}}|$CADDY_IMAGE|g" \
         -e "s|{{CADDY_DIR}}|$CADDY_DIR|g" \
         -e "s|{{CADDY_IPV4_ADDRESS}}|$CADDY_IPV4_ADDRESS|g" \
-        -e "s|{{SEARXNG_IMAGE}}|$SEARXNG_IMAGE|g" \
-        -e "s|{{SEARXNG_DIR}}|$SEARXNG_DIR|g" \
-        -e "s|{{SEARXNG_IPV4_ADDRESS}}|$SEARXNG_IPV4_ADDRESS|g" \
-        -e "s|{{SEARXNG_SECRET}}|$SEARXNG_SECRET|g" \
+        -e "s|{{FOURGET_IMAGE}}|$FOURGET_IMAGE|g" \
+        -e "s|{{FOURGET_IPV4_ADDRESS}}|$FOURGET_IPV4_ADDRESS|g" \
         -e "s|{{ADAKA_LOCAL_DOMAIN}}|$ADAKA_LOCAL_DOMAIN|g" \
         "$ADAKA_DIR/docker-compose.yml.tmp" \
         || error_exit "Variable substitution failed" "Check template syntax"
@@ -677,7 +661,6 @@ step "Hardening SSH Security"
 
 configure_fail2ban_jail
 configure_caddy
-configure_searxng
 
 # ─────────────────────────────────────────────────────────────────────────────
 step "Configuring Unbound DNS Resolver"
@@ -700,9 +683,6 @@ success "Pi-hole credentials configured"
 # key and refuses to start without one, so it must survive re-runs
 load_or_create_secret ARCANE_ENCRYPTION_KEY "$ARCANE_DIR/encryption.key"
 success "Arcane encryption key configured"
-
-load_or_create_secret SEARXNG_SECRET "$SEARXNG_DIR/secret.key"
-success "SearXNG secret configured"
 
 # ─────────────────────────────────────────────────────────────────────────────
 step "Building Docker Configuration"
