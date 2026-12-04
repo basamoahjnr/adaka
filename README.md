@@ -12,7 +12,7 @@ ADAKA
 - **DNS Blocking** - Choose between Pi-hole or AdGuard Home for ad/tracker blocking
 - **DNSSEC** - Cryptographically verified DNS responses via Unbound
 - **Arcane** - Docker management dashboard (containers, images, logs, updates)
-- **SearXNG** - Private metasearch engine, queried from your server instead of your devices
+- **4get** - Private metasearch engine (DuckDuckGo, Startpage, Brave, Qwant, Yandex and more), queried from your server instead of your devices
 - **VPN-only admin** - Every web UI except the WireGuard admin is reachable only over the VPN
 - **One-command setup** - Automated installation with progress feedback
 - **Cross-distro support** - Works on Debian/Ubuntu, Fedora/RHEL, Arch Linux
@@ -105,7 +105,7 @@ chmod +x adaka.sh
 | Unbound | 10.8.1.5 | - | DNSSEC recursive resolver |
 | Arcane | 10.8.1.6 | - | Docker management |
 | Caddy | 10.8.1.7 | 51821/tcp | TLS for the WireGuard admin UI; proxy for VPN-only services |
-| SearXNG | 10.8.1.8 | - | Private metasearch |
+| 4get | 10.8.1.8 | - | Private metasearch |
 
 ## Accessing Services
 
@@ -118,13 +118,16 @@ internal port is not published on the host.
 |---------|-----|--------|
 | WireGuard VPN | `https://<YOUR_IP>:51821` (self-signed cert) | Public |
 | Pi-hole/AdGuard | `http://dns.adaka.internal/admin` | VPN only |
-| SearXNG | `http://search.adaka.internal` | VPN only |
+| 4get | `http://search.adaka.internal` | VPN only |
 | Arcane | `http://arcane.adaka.internal` | VPN only |
 | WireGuard VPN | `http://wg.adaka.internal` (same admin UI, no cert warning) | VPN only |
 
 These URLs are plain HTTP, but the traffic travels inside the encrypted
-WireGuard tunnel. To make SearXNG your browser's search engine, add
-`http://search.adaka.internal/search?q=%s` as a custom search engine.
+WireGuard tunnel. To make 4get your browser's search engine, add
+`http://search.adaka.internal/web?s=%s` as a custom search engine. Pick the
+search source (DuckDuckGo by default; Startpage gives the closest thing to
+Google) from the Scraper menu or under Settings; the choice is kept in a
+cookie on each browser.
 
 To add another private service, attach it to `adaka_network` without
 publishing ports and add an `http://<name>.adaka.internal` block to the
@@ -159,7 +162,6 @@ ADAKA_DIR="$HOME/.adaka"                  # All service data
 ├── unbound/          # Unbound config & DNSSEC keys
 ├── arcane/           # Arcane data and encryption.key (keep it: it decrypts stored secrets)
 ├── caddy/            # Caddyfile and TLS state
-├── searxng/          # SearXNG settings.yml (rendered from .searxng-settings.yml.template), secret.key, cache
 └── docker-compose.yml
 ```
 

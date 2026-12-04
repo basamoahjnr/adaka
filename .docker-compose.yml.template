@@ -125,39 +125,32 @@ services:
         ipv4_address: {{CADDY_IPV4_ADDRESS}}
     depends_on:
       - wg-easy
-      - searxng
+      - fourget
 
-  searxng:
-    image: {{SEARXNG_IMAGE}}
-    container_name: searxng
-    hostname: searxng
+  fourget:
+    image: {{FOURGET_IMAGE}}
+    container_name: fourget
+    hostname: fourget
     restart: unless-stopped
-    mem_limit: 192m
-    # VPN-only via Caddy (search.{{ADAKA_LOCAL_DOMAIN}}). settings.yml comes
-    # from .searxng-settings.yml.template; the secret_key from SEARXNG_SECRET.
+    mem_limit: 128m
+    # VPN-only via Caddy (search.{{ADAKA_LOCAL_DOMAIN}}). 4get keeps no state:
+    # its config.php is generated from these FOURGET_ variables at startup,
+    # and each browser's settings (default scraper, theme) live in cookies.
     environment:
-      - SEARXNG_BASE_URL=http://search.{{ADAKA_LOCAL_DOMAIN}}/
-      - SEARXNG_SECRET={{SEARXNG_SECRET}}
-      # One user needs few concurrent requests; fewer threads hold less memory
-      - GRANIAN_BLOCKING_THREADS=2
-    volumes:
-      - {{SEARXNG_DIR}}/config:/etc/searxng
-      - {{SEARXNG_DIR}}/data:/var/cache/searxng
-    # The entrypoint runs as root to chown its volumes to the searxng user and
-    # then checks (or creates) settings.yml in them; without DAC_OVERRIDE root
-    # can't even stat it inside the 700 config directory.
+      - FOURGET_SERVER_NAME=adaka
+      - FOURGET_PROTO=http
+    # Apache starts as root to bind port 80 and then drops to the apache user
     cap_drop:
       - ALL
     cap_add:
-      - CHOWN
-      - DAC_OVERRIDE
+      - NET_BIND_SERVICE
       - SETGID
       - SETUID
     networks:
       adaka_network:
-        ipv4_address: {{SEARXNG_IPV4_ADDRESS}}
+        ipv4_address: {{FOURGET_IPV4_ADDRESS}}
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       retries: 3
